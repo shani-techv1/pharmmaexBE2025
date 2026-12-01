@@ -1122,8 +1122,8 @@ app.post("/send-stall-mail", async (req, res) => {
 
   const mailOptions = {
     // from: "info@pharmmaex.com",
-    to: ["info@pharmmaex.com", "shivam.sharma@pharmmaex.com"],
-    // to: ["abhishekjain00444@gmail.com"],
+    // to: ["info@pharmmaex.com", "shivam.sharma@pharmmaex.com"],
+    to: ["abhishekjain00444@gmail.com"],
     replyTo: email,
     subject: "PharmmaEx - New Stall Booking Request",
     html: `<!DOCTYPE html>
