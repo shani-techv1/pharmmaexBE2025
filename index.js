@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import Payment from "./models/Payment.js";
 import multer from "multer";
 import nodemailer from "nodemailer";
+import { sendBrevoMail } from "./brevoMailer.js";
 
 const app = express();
 
@@ -1120,9 +1121,9 @@ app.post("/send-stall-mail", async (req, res) => {
   }
 
   const mailOptions = {
-    from: "info@pharmmaex.com",
-    // to: ["info@pharmmaex.com", "shivam.sharma@pharmmaex.com"],
-    to: ["abhishekjain00444@gmail.com"],
+    // from: "info@pharmmaex.com",
+    to: ["info@pharmmaex.com", "shivam.sharma@pharmmaex.com"],
+    // to: ["abhishekjain00444@gmail.com"],
     replyTo: email,
     subject: "PharmmaEx - New Stall Booking Request",
     html: `<!DOCTYPE html>
@@ -1150,7 +1151,7 @@ app.post("/send-stall-mail", async (req, res) => {
   };
 
   try {
-    await transporter.sendMail(mailOptions);
+    await sendBrevoMail(mailOptions);
     res.status(200).json({ message: "Email sent successfully!" });
   } catch (error) {
     console.error("Stall booking mail failed:", error);
