@@ -18,6 +18,7 @@ app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Methods", "GET, POST,PUT,  OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Credentials", "true");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
 
@@ -1086,6 +1087,72 @@ app.post("/extra-product-list", async (req, res) => {
     res.status(200).json({ message: "Email sent successfully!" });
   } catch (error) {
     console.error(error);
+    res.status(500).json({ error: "Failed to send email" });
+  }
+});
+
+const cleanField = (value, max = 200) =>
+  String(value ?? "")
+    .replace(/[\r\n]+/g, " ")
+    .trim()
+    .slice(0, max);
+
+const escapeHtml = (value) =>
+  cleanField(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+// Book Your Stall — notifies the team only. Does not store the lead.
+app.post("/send-stall-mail", async (req, res) => {
+  const name = cleanField(req.body?.name, 60);
+  const company = cleanField(req.body?.company, 100);
+  const phone = cleanField(req.body?.phone, 20);
+  const email = cleanField(req.body?.email, 100);
+  const city = cleanField(req.body?.city, 50);
+  const stallSize = cleanField(req.body?.stallSize, 30);
+
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  if (!name || !company || !phone || !emailOk || !city || !stallSize) {
+    return res.status(400).json({ error: "Invalid stall booking details" });
+  }
+
+  const mailOptions = {
+    from: "info@pharmmaex.com",
+    to: ["info@pharmmaex.com", "shivam.sharma@pharmmaex.com"],
+    replyTo: email,
+    subject: "PharmmaEx - New Stall Booking Request",
+    html: `<!DOCTYPE html>
+    <html>
+      <head><meta charset="utf-8" /></head>
+      <body style="font-family:Arial,sans-serif;background:#f6f6f6;margin:0;padding:20px;">
+        <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;">
+          <div style="background:#00833D;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold;">
+            New Stall Booking Request
+          </div>
+          <div style="padding:20px 24px;">
+            <p style="margin:0 0 16px;">A visitor submitted the Book Your Stall form on pharmmaex.com.</p>
+            <table style="border-collapse:collapse;width:100%;">
+              <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Full Name</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(name)}</td></tr>
+              <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Company</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(company)}</td></tr>
+              <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Phone</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(phone)}</td></tr>
+              <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Email</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(email)}</td></tr>
+              <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Preferred City</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(city)}</td></tr>
+              <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Stall Size</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(stallSize)}</td></tr>
+            </table>
+          </div>
+        </div>
+      </body>
+    </html>`,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    res.status(200).json({ message: "Email sent successfully!" });
+  } catch (error) {
+    console.error("Stall booking mail failed:", error);
     res.status(500).json({ error: "Failed to send email" });
   }
 });
