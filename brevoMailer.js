@@ -1,4 +1,7 @@
+import dotenv from "dotenv";
 import axios from "axios";
+
+dotenv.config();
 
 const BREVO_API_KEY = process.env.BREVO_API_KEY;
 
