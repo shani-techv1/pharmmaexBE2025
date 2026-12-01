@@ -58,7 +58,7 @@ let transporter = nodemailer.createTransport({
   },
 });
 
-app.post("/health", async (req, res) => {
+app.get("/health", async (req, res) => {
   res.json({ message: "Server is running", status: 200 });
 });
 
@@ -1122,8 +1122,8 @@ app.post("/send-stall-mail", async (req, res) => {
 
   const mailOptions = {
     // from: "info@pharmmaex.com",
-    // to: ["info@pharmmaex.com", "shivam.sharma@pharmmaex.com"],
-    to: ["abhishekjain00444@gmail.com"],
+    to: ["info@pharmmaex.com", "shivam.sharma@pharmmaex.com"],
+    // to: ["abhishekjain00444@gmail.com"],
     replyTo: email,
     subject: "PharmmaEx - New Stall Booking Request",
     html: `<!DOCTYPE html>
