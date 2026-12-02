@@ -5,7 +5,8 @@ dotenv.config();
 
 const BREVO_API_KEY = process.env.BREVO_API_KEY;
 
-const BREVO_FROM = "shanipandeytechv1@gmail.com";
+// const BREVO_FROM = "shanipandeytechv1@gmail.com";
+const BREVO_FROM = "noreply@pharmmaex.com";
 
 export async function sendBrevoMail(mailOptions) {
   const toList = []
