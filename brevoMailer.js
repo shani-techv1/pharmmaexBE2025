@@ -21,8 +21,21 @@ export async function sendBrevoMail(mailOptions) {
     htmlContent: mailOptions.html,
   };
 
+  if (mailOptions.text) {
+    payload.textContent = mailOptions.text;
+  }
+
   if (mailOptions.replyTo) {
     payload.replyTo = { email: mailOptions.replyTo };
+  }
+
+  const bccList = []
+    .concat(mailOptions.bcc)
+    .filter(Boolean)
+    .map((email) => ({ email }));
+
+  if (bccList.length) {
+    payload.bcc = bccList;
   }
 
   const { data } = await axios.post(
