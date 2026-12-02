@@ -1106,7 +1106,7 @@ const escapeHtml = (value) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-// Book Your Stall — notifies the team only. Does not store the lead.
+// Book Your Stall — notifies the team and sends a thank-you to the visitor. Does not store the lead.
 app.post("/send-stall-mail", async (req, res) => {
   const name = cleanField(req.body?.name, 60);
   const company = cleanField(req.body?.company, 100);
@@ -1120,23 +1120,56 @@ app.post("/send-stall-mail", async (req, res) => {
     return res.status(400).json({ error: "Invalid stall booking details" });
   }
 
+  const stallParagraphs = [
+    "A visitor submitted the Book Your Stall form on pharmmaex.com. This is an internal alert for the PharmmaEx team, not a confirmation for the visitor. Reply to the visitor on the email address from the form.",
+    "PharmmaEx is on 8th and 9th January 2027, 10:00 am to 6:00 pm, at Vigyan Bhawan, Science City, Ahmedabad. In your reply, confirm the stall size, the price, what is included, and how to pay.",
+  ];
+
+  const fieldLines = [
+    `Full Name: ${name}`,
+    `Company: ${company}`,
+    `Phone: ${phone}`,
+    `Email: ${email}`,
+    `Preferred City: ${city}`,
+    `Stall Size: ${stallSize}`,
+  ];
+
+  const text = [
+    "New Stall Booking Request",
+    "",
+    ...stallParagraphs,
+    "",
+    ...fieldLines,
+    "",
+    "PharmmaEx Team",
+  ].join("\n");
+
+  const htmlParagraphs = stallParagraphs
+    .map(
+      (paragraph) =>
+        `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#333;">${paragraph}</p>`,
+    )
+    .join("");
+
   const mailOptions = {
     // from: "info@pharmmaex.com",
-     to: ["info@pharmmaex.com", "shivam.sharma@pharmmaex.com"],
-    // to: ["abhishekjain00444@gmail.com"],
+     to: "info@pharmmaex.com",
+     bcc: ["shivam.sharma@pharmmaex.com"],
+    // to: ["abhishek@agiledigitaledge.com"],
     replyTo: email,
     subject: "PharmmaEx - New Stall Booking Request",
+    text,
     html: `<!DOCTYPE html>
     <html>
       <head><meta charset="utf-8" /></head>
       <body style="font-family:Arial,sans-serif;background:#f6f6f6;margin:0;padding:20px;">
         <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;">
-          <div style="background:#00833D;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold;">
+          <div style="background:#00833D;color:#fff;padding:18px 24px;font-size:16px;font-weight:bold;">
             New Stall Booking Request
           </div>
-          <div style="padding:20px 24px;">
-            <p style="margin:0 0 16px;">A visitor submitted the Book Your Stall form on pharmmaex.com.</p>
-            <table style="border-collapse:collapse;width:100%;">
+          <div style="padding:20px 24px;font-size:14px;line-height:1.6;color:#333;">
+            ${htmlParagraphs}
+            <table style="border-collapse:collapse;width:100%;font-size:14px;">
               <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Full Name</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(name)}</td></tr>
               <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Company</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(company)}</td></tr>
               <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Phone</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(phone)}</td></tr>
@@ -1144,6 +1177,49 @@ app.post("/send-stall-mail", async (req, res) => {
               <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Preferred City</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(city)}</td></tr>
               <tr><td style="padding:8px 12px;border:1px solid #e5e7eb;font-weight:600;">Stall Size</td><td style="padding:8px 12px;border:1px solid #e5e7eb;">${escapeHtml(stallSize)}</td></tr>
             </table>
+            <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#333;">PharmmaEx Team</p>
+          </div>
+        </div>
+      </body>
+    </html>`,
+  };
+
+  const thankYouText = [
+    `Hi ${name},`,
+    "",
+    "Thank you for your stall booking request at PharmmaEx. We have received your details and our team will contact you shortly.",
+    "",
+    "PharmmaEx is on 8th and 9th January 2027, 10:00 am to 6:00 pm, at Vigyan Bhawan, Science City, Ahmedabad.",
+    "",
+    `Company: ${company}`,
+    `Preferred City: ${city}`,
+    `Stall Size: ${stallSize}`,
+    "",
+    "This is not a confirmation. We will confirm the stall size and price when we reply.",
+    "",
+    "PharmmaEx Team",
+  ].join("\n");
+
+  const thankYouMail = {
+    to: email,
+    replyTo: "info@pharmmaex.com",
+    subject: "PharmmaEx - Thank you for your stall booking request",
+    text: thankYouText,
+    html: `<!DOCTYPE html>
+    <html>
+      <head><meta charset="utf-8" /></head>
+      <body style="font-family:Arial,sans-serif;background:#f6f6f6;margin:0;padding:20px;">
+        <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;">
+          <div style="background:#00833D;color:#fff;padding:18px 24px;font-size:16px;font-weight:bold;">
+            Thank you for your stall request
+          </div>
+          <div style="padding:20px 24px;font-size:14px;line-height:1.6;color:#333;">
+            <p style="margin:0 0 12px;">Hi ${escapeHtml(name)},</p>
+            <p style="margin:0 0 12px;">Thank you for your stall booking request at PharmmaEx. We have received your details and our team will contact you shortly.</p>
+            <p style="margin:0 0 12px;">PharmmaEx is on 8th and 9th January 2027, 10:00 am to 6:00 pm, at Vigyan Bhawan, Science City, Ahmedabad.</p>
+            <p style="margin:0 0 12px;">Company: ${escapeHtml(company)}<br/>Preferred City: ${escapeHtml(city)}<br/>Stall Size: ${escapeHtml(stallSize)}</p>
+            <p style="margin:0 0 12px;">This is not a confirmation. We will confirm the stall size and price when we reply.</p>
+            <p style="margin:16px 0 0;">PharmmaEx Team</p>
           </div>
         </div>
       </body>
@@ -1152,6 +1228,7 @@ app.post("/send-stall-mail", async (req, res) => {
 
   try {
     await sendBrevoMail(mailOptions);
+    await sendBrevoMail(thankYouMail);
     res.status(200).json({ message: "Email sent successfully!" });
   } catch (error) {
     console.error("Stall booking mail failed:", error);
